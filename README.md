@@ -5,11 +5,11 @@ Overwatch (ImageOSINT) estimates where a photo was taken from visible clues such
 ## Local web workspace
 
 ```sh
-npm start
+bun run start
 ```
 
 Open [localhost:4173](http://127.0.0.1:4173). The server binds to loopback.
-Use `PORT=4180 npm start` to change the port. Drop a photo or choose one,
+Use `PORT=4180 bun run start` to change the port. Drop a photo or choose one,
 then select **Analyze image**. **Try the Lublin example** loads a recorded reference match
 without calling OMP. Live analysis checks the Lublin index first when installed.
 Images without a confirmed reference match go through OMP to XKiRO. The atlas
@@ -156,7 +156,7 @@ available thumbnail.
 The catalog is written to `.pilot-cache/cities/lublin-mapillary.mapillary.jsonl`.
 Mapillary images retain their source, photographer and license in gallery results.
 
-Use **Lublin only** in the web workspace or run `node imageosint.mjs --lublin --json IMAGE`
+Use **Lublin only** in the web workspace or run `bun imageosint.mjs --lublin --json IMAGE`
 for local street-level matching from the scene. The report returns `verified`, `area`,
 or `no-match`. The workspace shows up to three ranked visual matches even when the
 scene is unverified. Each mapped match has a confidence label and a search-radius
@@ -170,7 +170,7 @@ Build a staged citywide gallery and measure its coverage before activation:
   --catalog .pilot-cache/cities/lublin-mapillary.mapillary.jsonl
 .venv/bin/python pilot/city_coverage.py --index .pilot-cache/cities/staging/lublin-full.npz \
   --out .pilot-cache/lublin-road-coverage.geojson
-npm run benchmark:lublin-city -- --manifest queries.json \
+bun run benchmark:lublin-city -- --manifest queries.json \
   --candidate .pilot-cache/cities/staging/lublin-full.npz
 ```
 
@@ -229,14 +229,14 @@ source and reference side by side. The pin identifies the photographed site.
 The pilot does not estimate where the camera stood.
 
 ```sh
-npm run pilot:setup
-npm run benchmark:lublin
-npm run benchmark:lublin -- --live
+bun run pilot:setup
+bun run benchmark:lublin
+bun run benchmark:lublin -- --live
 ```
 
 Setup uses `uv`, Python 3.13, and a checkout-local environment. It downloads
 pretrained weights and builds the local reference index. Rebuild with
-`npm run pilot:index` after changing the reference gallery. Setup requires
+`bun run pilot:index` after changing the reference gallery. Setup requires
 internet access. Matching an indexed reference runs locally.
 
 The optional live benchmark sends only the bundled, re-encoded query photos
@@ -254,14 +254,14 @@ fit 1,100 pixels on the longest edge and re-encoded to remove metadata.
 
 ## CLI
 
-Use Node.js 22+ and Oh My Pi (OMP) on your `PATH`. The default model is
+Use Bun 1.3+ and Oh My Pi (OMP) on your `PATH`. The default model is
 `xkiro/qwen/qwen3-vl-plus:free`, using your existing OMP provider configuration.
-No npm dependencies are required.
+No root dependencies are required. The web UI in `ui/` installs and builds with Bun (`bun install`, then `bun run build` there).
 
 ```sh
-node imageosint.mjs ./photo.jpg
-node imageosint.mjs --json ./photo.jpg
-node imageosint.mjs --help
+bun imageosint.mjs ./photo.jpg
+bun imageosint.mjs --json ./photo.jpg
+bun imageosint.mjs --help
 ```
 
 The CLI accepts JPEG, PNG, and WebP files up to 12 MiB. It uses the same local
@@ -282,13 +282,13 @@ Built on the existing cascade, not a replacement (see `docs/ARCHITECTURE_AUDIT.m
 - **Evidence fusion** (`lib/evidence.mjs`): duplicate-signal grouping, >500 km contradiction detection, weighted reranking with per-candidate `evidenceIds` traceability.
 - **Property / vehicle** (`lib/property.mjs`, `lib/vehicle.mjs`): room-level aggregation and vehicle-catalog ranking over caller-supplied real embedding similarities; uncertainty from runner-up margin. No ownership inference.
 - **Environment** (`lib/shadow.mjs`): sun position + shadow-direction consistency for a claimed place/time.
-- **Authenticity** (`pilot/forensics.py`, `lib/forensics.mjs`): ELA, double-JPEG, FFT resampling, metadata and noise-block signals. Weak heuristics, never proof. Opt-in: `node imageosint.mjs --forensics --json photo.jpg`
+- **Authenticity** (`pilot/forensics.py`, `lib/forensics.mjs`): ELA, double-JPEG, FFT resampling, metadata and noise-block signals. Weak heuristics, never proof. Opt-in: `bun imageosint.mjs --forensics --json photo.jpg`
 - **Benchmarks** (`lib/benchmark.mjs`): geolocation (top-k, median/mean error, within 1/10 km, country/city), retrieval (Recall@k, MRR), authenticity (precision/recall/FPR/FNR; null on zero denominator).
 - **Audit** (`lib/audit.mjs`): opt-in hash-chained JSONL via `IMAGEOSINT_AUDIT_LOG`; secrets stripped.
 
 ## Verification
 
-`npm test` exercises image detection, the OMP subprocess contract, map links,
+`bun run test` exercises image detection, the OMP subprocess contract, map links,
 inconclusive results, and rejection of unlisted models. Run the CLI with a
 known-location photo to check the live provider.
 

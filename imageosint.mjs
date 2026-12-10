@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 import { parseArgs } from 'node:util';
 import { defaultModel, locate, readImage } from './lib/locate.mjs';
 import { analyze, analyzeLublin } from './lib/analysis.mjs';

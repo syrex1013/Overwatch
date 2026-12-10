@@ -122,6 +122,9 @@ export function CandidateMapFallback({ candidate, matches }: { candidate: Candid
   return (
     <div className="relative h-full w-full bg-[#0a0b0e]">
       <canvas ref={canvasRef} className="h-full w-full" />
+      <div className="pointer-events-none absolute bottom-3 left-3 rounded-md border border-white/10 bg-[#0d0e12]/85 px-2.5 py-1 font-mono text-[10px] text-muted">
+        Offline local road canvas · Lublin index only
+      </div>
       <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden rounded-lg border border-white/10 bg-[#141418]/95 shadow-xl">
         <button type="button" onClick={() => setZoomIdx((z) => Math.min(ZOOMS.length - 1, z + 1))} aria-label="Zoom in"
           className="flex h-8 w-8 cursor-pointer items-center justify-center border-b border-white/10 text-muted hover:bg-white/10 hover:text-fg">

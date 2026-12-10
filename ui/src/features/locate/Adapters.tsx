@@ -3,13 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchCities } from '@/lib/api';
 import { resolveCandidate } from '@/lib/geo';
 import { useStore, visibleMatches } from '@/lib/store';
+import { LoadingState } from '@/components/ui/spinner';
 import type { Candidate, Report } from '@/lib/types';
 
 interface GlobeProps { candidates: Candidate[]; selectedIndex: number; onSelect(i: number): void }
 interface TraceProps { report: Report | null }
 export interface Map3DProps {
   candidates: Candidate[]; selectedIndex: number; onSelect(i: number): void;
-  className?: string; mode?: 'locate' | 'globe'; onLoadError?(error?: unknown): void;
+  className?: string; mode?: 'locate' | 'globe'; flat?: boolean; onLoadError?(error?: unknown): void;
 }
 
 const Globe = lazy(() => import('@/features/globe').then((m) => ({ default: m.GlobeView as unknown as ComponentType<GlobeProps> })));
@@ -36,29 +37,21 @@ export function GlobeTab() {
   const candidates = useResolvedMatches();
   const selectedIndex = useStore((s) => s.selectedIndex);
   const select = useStore((s) => s.select);
-  const [layer, setLayer] = useState<'osm' | 'night'>('osm');
+  // Only the MapLibre globe is a user-facing map now: same roads and 3D
+  // buildings basemap as Locate. The textured globe remains solely as an
+  // offline fallback when vector tiles cannot load.
+  const [tilesFailed, setTilesFailed] = useState(false);
 
   return (
     <div className="relative h-full min-h-[480px] w-full bg-[#09090b]">
-      <div className="absolute left-3 top-3 z-20 flex overflow-hidden rounded-lg border border-white/10 bg-[#141418]/95 shadow-lg backdrop-blur-md">
-        <button type="button" onClick={() => setLayer('osm')}
-          className={`cursor-pointer px-3 py-1.5 text-xs font-medium transition-colors ${layer === 'osm' ? 'bg-white text-zinc-950' : 'text-muted hover:text-fg'}`}>
-          OSM 3D Globe
-        </button>
-        <button type="button" onClick={() => setLayer('night')}
-          className={`cursor-pointer px-3 py-1.5 text-xs font-medium transition-colors ${layer === 'night' ? 'bg-white text-zinc-950' : 'text-muted hover:text-fg'}`}>
-          Night Lights
-        </button>
-      </div>
-
-      {layer === 'osm' ? (
+      {!tilesFailed ? (
         <Boundary fallback={<Globe candidates={candidates} selectedIndex={selectedIndex} onSelect={select} />}>
-          <Suspense fallback={<p className="p-6 font-mono text-xs text-muted">Loading OSM 3D globe…</p>}>
-            <Map3D candidates={candidates} selectedIndex={selectedIndex} onSelect={select} mode="globe" onLoadError={() => setLayer('night')} />
+          <Suspense fallback={<LoadingState label="Loading OSM 3D globe…" description="Building the terrain view." />}>
+            <Map3D candidates={candidates} selectedIndex={selectedIndex} onSelect={select} mode="globe" onLoadError={() => setTilesFailed(true)} />
           </Suspense>
         </Boundary>
       ) : (
-        <Boundary fallback={<p className="p-6 text-sm text-muted">Globe unavailable.</p>}>
+        <Boundary fallback={<LoadingState label="Globe unavailable" description="The 3D globe could not start on this device." indeterminate={false} />}>
           <Globe candidates={candidates} selectedIndex={selectedIndex} onSelect={select} />
         </Boundary>
       )}
@@ -68,7 +61,7 @@ export function GlobeTab() {
 
 export function TraceTab({ report }: { report: Report | null }) {
   return (
-    <Boundary fallback={<p className="p-6 text-sm text-muted">Trace unavailable.</p>}>
+    <Boundary fallback={<LoadingState label="Trace unavailable" description="The analysis trace could not start." indeterminate={false} />}>
       <Trace report={report} />
     </Boundary>
   );

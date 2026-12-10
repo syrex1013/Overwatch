@@ -7,14 +7,15 @@
     "imageosint": "./imageosint.mjs"
   },
   "scripts": {
-    "start": "node web.mjs",
-    "pilot:setup": "uv venv --allow-existing --python 3.13 .venv && uv pip install --python .venv/bin/python -r pilot/requirements.txt && npm run pilot:index",
+    "start": "bun web.mjs",
+    "pilot:setup": "uv venv --allow-existing --python 3.13 .venv && uv pip install --python .venv/bin/python -r pilot/requirements.txt && bun run pilot:index",
     "pilot:index": ".venv/bin/python pilot/match.py index",
-    "benchmark:lublin": "node pilot/benchmark.mjs",
-    "benchmark:lublin-city": "node pilot/city-benchmark.mjs",
-    "test": "node --test test/*.test.mjs"
+    "benchmark:lublin": "bun pilot/benchmark.mjs",
+    "benchmark:lublin-city": "bun pilot/city-benchmark.mjs",
+    "test": "bun test --timeout 60000 test/"
   },
   "engines": {
-    "node": ">=22"
-  }
+    "bun": ">=1.3.0"
+  },
+  "packageManager": "bun@1.3.14"
 }

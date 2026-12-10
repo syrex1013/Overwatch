@@ -1,8 +1,13 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle, ArrowRight, Check, Columns2, Copy, Download, Expand,
-  FileImage, Loader2, Map as MapIcon, Plus, ShieldCheck, Sparkles, Upload, X,
+  FileImage, Map as MapIcon, Plus, ShieldCheck, Sparkles, Upload, X,
 } from 'lucide-react';
+import { AnalysisProgressBar } from '@/components/ui/analysis-progress';
+import { Modal } from '@/components/ui/modal';
+import { LoadingState, Skeleton, Spinner } from '@/components/ui/spinner';
+import { listItemVariants, popVariants } from '@/lib/motion';
 import { radiusLabel } from '@/lib/geo';
 import { useStore } from '@/lib/store';
 import type { Candidate } from '@/lib/types';
@@ -18,8 +23,9 @@ function SimilarityRing({ pct, size = 18 }: { pct: number; size?: number }) {
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90 shrink-0" aria-hidden="true">
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={2.2} />
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#22c55e" strokeWidth={2.2}
-        strokeDasharray={c} strokeDashoffset={offset} strokeLinecap="round" />
+      <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#22c55e" strokeWidth={2.2}
+        strokeDasharray={c} strokeLinecap="round"
+        initial={false} animate={{ strokeDashoffset: offset }} transition={{ type: 'spring', stiffness: 120, damping: 22 }} />
     </svg>
   );
 }
@@ -42,6 +48,8 @@ function similarityPct(c: Candidate): number {
 export function LocatePage() {
   const source = useStore((s) => s.source);
   const running = useStore((s) => s.running);
+  const loadingSample = useStore((s) => s.loadingSample);
+  const progress = useStore((s) => s.progress);
   const notice = useStore((s) => s.notice);
   const report = useStore((s) => s.report);
   const selectedIndex = useStore((s) => s.selectedIndex);
@@ -121,7 +129,9 @@ export function LocatePage() {
     }
   };
 
-  const useFlat = mapMode === 'flat' || map3dFailed;
+  // Flat mode is the same MapLibre basemap top-down (roads + labels);
+  // the local canvas is only the offline fallback when tiles fail.
+  const useFlat = map3dFailed;
 
   return (
     <div
@@ -139,12 +149,13 @@ export function LocatePage() {
             fallback={<CandidateMapFallback candidate={active} matches={matches} />}
             onError={() => setMap3dFailed(true)}
           >
-            <Suspense fallback={<div className="flex h-full items-center justify-center font-mono text-xs text-muted">Loading 3D map…</div>}>
+            <Suspense fallback={<LoadingState label="Loading 3D map…" description="Building the terrain view." />}>
               <Map3D
                 candidates={matches}
                 selectedIndex={selectedIndex}
                 onSelect={select}
                 mode="locate"
+                flat={mapMode === 'flat'}
                 onLoadError={() => setMap3dFailed(true)}
               />
             </Suspense>
@@ -161,26 +172,34 @@ export function LocatePage() {
           <div className="flex overflow-hidden rounded-lg border border-white/10 bg-[#141418]/95 shadow-lg backdrop-blur-md">
             <button type="button" onClick={() => { setMap3dFailed(false); setMapMode('3d'); }}
               className={cn('cursor-pointer px-2.5 py-1.5 text-xs font-medium transition-colors',
-                !useFlat ? 'bg-white text-zinc-950' : 'text-muted hover:text-fg')}>
+                mapMode === '3d' ? 'bg-white text-zinc-950' : 'text-muted hover:text-fg')}>
               3D Isometric
             </button>
             <button type="button" onClick={() => setMapMode('flat')}
               className={cn('cursor-pointer px-2.5 py-1.5 text-xs font-medium transition-colors',
-                useFlat ? 'bg-white text-zinc-950' : 'text-muted hover:text-fg')}>
+                mapMode === 'flat' ? 'bg-white text-zinc-950' : 'text-muted hover:text-fg')}>
               Flat Vector
             </button>
           </div>
 
           {running && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-[#141418]/95 px-2.5 py-1.5 font-mono text-[11px] text-accent backdrop-blur-md">
-              <Loader2 size={12} className="animate-spin" /> Analyzing…
+            <span className="inline-flex max-w-[60vw] items-center gap-1.5 rounded-lg border border-accent/40 bg-surface px-2.5 py-1.5 font-mono text-[11px] text-accent">
+              <Spinner size={12} /> <span className="truncate">{progress.label || 'Analyzing…'}</span>
+            </span>
+          )}
+          {loadingSample && (
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-surface px-2.5 py-1.5 font-mono text-[11px] text-accent">
+              <Spinner size={12} /> Loading sample…
             </span>
           )}
         </div>
 
         {/* Floating Result Summary Card (top-right of map area, matching Raven screenshot 4) */}
+        <AnimatePresence>
         {active && !summaryDismissed && !modalOpen && (
-          <div className="absolute right-3 top-3 z-20 hidden w-[300px] rounded-xl border border-white/12 bg-[#141418]/95 p-3.5 shadow-2xl backdrop-blur-xl lg:block">
+          <motion.div
+            variants={popVariants} initial="initial" animate="animate" exit="exit"
+            className="absolute right-3 top-3 z-20 hidden w-[300px] rounded-lg border border-border bg-surface p-3.5 shadow-xl lg:block">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-semibold text-fg">
                 <SimilarityRing pct={similarityPct(active)} size={20} />
@@ -201,23 +220,32 @@ export function LocatePage() {
               className="mt-3 flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 rounded-md bg-white text-xs font-semibold text-zinc-950 transition-opacity hover:opacity-90">
               <Columns2 size={13} /> Open Split Comparison
             </button>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
-        {/* Centered Raven Lookup / Upload Modal Card (Screenshot 1) */}
-        {modalOpen && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]">
-            <div className="w-full max-w-[460px] overflow-hidden rounded-2xl border border-white/12 bg-[#141418]/95 shadow-2xl backdrop-blur-xl">
-              <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
-                <span className="text-sm font-semibold text-fg">Lookup</span>
-                {report && (
-                  <button type="button" onClick={() => setModalOpen(false)} aria-label="Close lookup"
-                    className="cursor-pointer rounded p-1 text-muted hover:bg-white/10 hover:text-fg">
-                    <X size={15} />
-                  </button>
-                )}
-              </div>
-
+        {/* Lookup modal: Radix dialog with Framer Motion enter/exit animations. */}
+        <Modal
+          open={modalOpen}
+          onOpenChange={setModalOpen}
+          title="Lookup"
+          description="Geolocate an image from visual landmarks and terrain."
+          closable={!!report && !running && !loadingSample}
+          footer={
+            <div className="grid grid-cols-2 text-xs">
+              <button type="button" disabled={running || loadingSample} onClick={() => setModalTab('upload')}
+                className={cn('flex cursor-pointer items-center justify-center gap-1.5 border-b-2 py-3 font-medium transition-colors disabled:opacity-40',
+                  modalTab === 'upload' ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg')}>
+                <Upload size={13} aria-hidden="true" /> Upload
+              </button>
+              <button type="button" disabled={running || loadingSample} onClick={() => setModalTab('existing')}
+                className={cn('flex cursor-pointer items-center justify-center gap-1.5 border-b-2 py-3 font-medium transition-colors disabled:opacity-40',
+                  modalTab === 'existing' ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg')}>
+                <FileImage size={13} aria-hidden="true" /> Existing
+              </button>
+            </div>
+          }
+        >
               <div className="p-5">
                 {modalTab === 'upload' ? (
                   <div className="space-y-4">
@@ -264,11 +292,11 @@ export function LocatePage() {
                     <div className="space-y-2.5 border-t border-white/10 pt-3 text-xs">
                       <label className="flex cursor-pointer items-center justify-between">
                         <span className="text-muted">Lublin local reference index</span>
-                        <input type="checkbox" checked={lublinOnly} onChange={(e) => setLublinOnly(e.target.checked)} className="accent-indigo-500 h-4 w-4" />
+                        <input type="checkbox" checked={lublinOnly} onChange={(e) => setLublinOnly(e.target.checked)} className="h-4 w-4 accent-cyan-400" />
                       </label>
                       <label className="flex cursor-pointer items-center justify-between">
                         <span className="text-muted">Run forensic authenticity signals</span>
-                        <input type="checkbox" checked={forensics} onChange={(e) => setForensics(e.target.checked)} className="accent-indigo-500 h-4 w-4" />
+                        <input type="checkbox" checked={forensics} onChange={(e) => setForensics(e.target.checked)} className="h-4 w-4 accent-cyan-400" />
                       </label>
                     </div>
 
@@ -279,10 +307,22 @@ export function LocatePage() {
                       </div>
                     )}
 
+                    <AnimatePresence initial={false}>
+                      {running && (
+                        <motion.div
+                          key="run-progress"
+                          variants={popVariants} initial="initial" animate="animate" exit="exit"
+                          className="rounded-lg border border-border bg-black/30 p-3"
+                        >
+                          <AnalysisProgressBar progress={progress} active={running} />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
                     {running ? (
                       <button type="button" onClick={cancel}
                         className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/10 text-xs font-semibold text-fg hover:bg-white/15">
-                        <Loader2 size={14} className="animate-spin" /> Cancel analysis
+                        <Spinner size={14} /> Cancel analysis
                       </button>
                     ) : (
                       <button type="button" disabled={!source} onClick={() => void analyze()}
@@ -304,30 +344,36 @@ export function LocatePage() {
                         <p className="text-[11px] text-muted">Lublin, Poland · CosPlace + LightGlue</p>
                       </div>
                     </div>
-                    <button type="button" onClick={() => void loadSample()}
-                      className="flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white text-xs font-semibold text-zinc-950 hover:opacity-90">
-                      Load sample case <ArrowRight size={14} />
+                    <button type="button" disabled={loadingSample || running} onClick={() => void loadSample()} aria-busy={loadingSample || undefined}
+                      className="flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-white text-xs font-semibold text-zinc-950 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
+                      {loadingSample ? <><Spinner size={14} /> Loading sample…</> : <>Load sample case <ArrowRight size={14} /></>}
                     </button>
+                    <AnimatePresence initial={false}>
+                      {loadingSample && (
+                        <motion.div key="sample-progress" variants={popVariants} initial="initial" animate="animate" exit="exit">
+                          <AnalysisProgressBar progress={progress} active={loadingSample} compact />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 )}
               </div>
+        </Modal>
 
-              {/* Bottom segmented tabs (Upload | Existing, matching Screenshot 1) */}
-              <div className="grid grid-cols-2 border-t border-white/10 bg-black/30 text-xs">
-                <button type="button" onClick={() => setModalTab('upload')}
-                  className={cn('flex cursor-pointer items-center justify-center gap-1.5 border-b-2 py-3 font-medium transition-colors',
-                    modalTab === 'upload' ? 'border-white text-fg' : 'border-transparent text-muted hover:text-fg')}>
-                  <Upload size={13} /> Upload
-                </button>
-                <button type="button" onClick={() => setModalTab('existing')}
-                  className={cn('flex cursor-pointer items-center justify-center gap-1.5 border-b-2 py-3 font-medium transition-colors',
-                    modalTab === 'existing' ? 'border-white text-fg' : 'border-transparent text-muted hover:text-fg')}>
-                  <FileImage size={13} /> Existing
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Drag-and-drop affordance over the map stage. */}
+        <AnimatePresence>
+          {dragActive && (
+            <motion.div
+              variants={popVariants} initial="initial" animate="animate" exit="exit"
+              className="pointer-events-none absolute inset-3 z-40 flex items-center justify-center rounded-lg border-2 border-dashed border-accent bg-bg/70"
+              aria-hidden="true"
+            >
+              <span className="flex items-center gap-2 text-sm font-medium text-fg">
+                <Upload size={16} className="text-accent" /> Drop image to load it
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Right Docked Raven Results Panel (Screenshot 4) */}
@@ -382,8 +428,12 @@ export function LocatePage() {
 
         {/* Scrollable Ranked Candidates + Signals */}
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
+          <AnimatePresence initial={false}>
           {signalsOpen && report && (
-            <div className="mb-3 space-y-2 rounded-xl border border-white/10 bg-black/40 p-3 text-xs">
+            <motion.div
+              key="signals"
+              variants={popVariants} initial="initial" animate="animate" exit="exit"
+              className="mb-3 space-y-2 rounded-lg border border-border bg-black/40 p-3 text-xs">
               <p className="font-mono text-[10px] uppercase tracking-wider text-muted">Extracted Signals</p>
               {report.clues?.length ? (
                 <ul className="space-y-1 text-fg/90">
@@ -403,11 +453,27 @@ export function LocatePage() {
               ) : null}
 
               {report.uncertainty && <p className="border-t border-white/10 pt-2 text-[11px] text-amber-300/90">{report.uncertainty}</p>}
+            </motion.div>
+          )}
+          </AnimatePresence>
+
+          {(running || loadingSample) && matches.length === 0 && (
+            <div className="space-y-2" role="status" aria-label="Loading results">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="space-y-2 rounded-lg border border-border bg-white/[0.02] p-3">
+                  <Skeleton className="h-3.5 w-2/3" />
+                  <Skeleton className="h-3 w-1/3" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              ))}
+              <p className="flex items-center justify-center gap-2 pt-1 text-[11px] text-muted">
+                <Spinner size={12} className="text-accent" /> {running ? (progress.label || 'Analyzing…') : 'Loading sample case…'}
+              </p>
             </div>
           )}
 
-          {matches.length === 0 && (
-            <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-center">
+          {matches.length === 0 && !running && !loadingSample && (
+            <div className="rounded-lg border border-border bg-white/[0.02] p-4 text-center">
               <p className="text-xs font-medium text-fg">{notice?.title ?? 'Awaiting lookup'}</p>
               <p className="mt-1 text-[11px] text-muted">{notice?.details ?? 'Upload an image or load the sample case.'}</p>
             </div>
@@ -420,13 +486,17 @@ export function LocatePage() {
             const review = reviews[idx] ?? 'Unreviewed';
 
             return (
-              <div
+              <motion.div
                 key={`${c.place ?? 'cand'}-${idx}`}
+                custom={idx}
+                variants={listItemVariants}
+                initial="initial"
+                animate="animate"
                 onClick={() => select(idx)}
                 className={cn(
-                  'cursor-pointer rounded-xl border p-3 transition-colors',
+                  'cursor-pointer rounded-lg border p-3 transition-colors',
                   isSelected
-                    ? 'border-indigo-500/80 bg-indigo-500/[0.08]'
+                    ? 'border-accent/70 bg-accent/[0.07]'
                     : 'border-white/10 bg-white/[0.02] hover:border-white/20',
                 )}
               >
@@ -475,7 +545,7 @@ export function LocatePage() {
                     Inspect in Split View
                   </button>
                 )}
-              </div>
+              </motion.div>
             );
           })}
         </div>
@@ -489,17 +559,20 @@ export function LocatePage() {
         </div>
       </aside>
 
-      {splitOpen && active && (
-        <SplitComparison
-          source={source}
-          candidates={matches}
-          selectedIndex={selectedIndex >= 0 ? selectedIndex : 0}
-          review={reviews[selectedIndex >= 0 ? selectedIndex : 0] ?? 'Unreviewed'}
-          onSelect={select}
-          onReview={(status) => setReview(selectedIndex >= 0 ? selectedIndex : 0, status)}
-          onClose={() => setSplitOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {splitOpen && active && (
+          <SplitComparison
+            key="split-comparison"
+            source={source}
+            candidates={matches}
+            selectedIndex={selectedIndex >= 0 ? selectedIndex : 0}
+            review={reviews[selectedIndex >= 0 ? selectedIndex : 0] ?? 'Unreviewed'}
+            onSelect={select}
+            onReview={(status) => setReview(selectedIndex >= 0 ? selectedIndex : 0, status)}
+            onClose={() => setSplitOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { Compass, Layers, Minus, Plus, RotateCcw } from 'lucide-react';
 import type { Candidate } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { circlePolygon, confidenceColor, radiusToZoom } from './math';
+import { add3DBuildings, MAP_STYLES, type MapStyleKey } from './basemap';
 
 export interface Map3DProps {
   candidates: Candidate[];
@@ -15,45 +16,14 @@ export interface Map3DProps {
   onSelect(index: number): void;
   className?: string;
   mode?: 'locate' | 'globe';
+  /** Controlled flat mode: top-down pitch 0. Omit for free 3D/2D toggling. */
+  flat?: boolean;
   onLoadError?(error?: unknown): void;
 }
 
-const STYLES = {
-  dark: 'https://tiles.openfreemap.org/styles/dark',
-  liberty: 'https://tiles.openfreemap.org/styles/liberty',
-} as const;
-
 function addBuildingsAndRings(map: maplibregl.Map) {
-  const style = map.getStyle();
-  if (!style) return;
-  const labelLayer = style.layers?.find((l: maplibregl.LayerSpecification) => l.type === 'symbol' && (l.layout as Record<string, unknown> | undefined)?.['text-field'])?.id;
-
-  if (!map.getLayer('raven-3d-buildings') && map.getSource('openmaptiles')) {
-    map.addLayer(
-      {
-        id: 'raven-3d-buildings',
-        source: 'openmaptiles',
-        'source-layer': 'building',
-        type: 'fill-extrusion',
-        minzoom: 13,
-        paint: {
-          'fill-extrusion-color': [
-            'interpolate',
-            ['linear'],
-            ['coalesce', ['get', 'render_height'], 10],
-            0, '#161b24',
-            25, '#1e2736',
-            70, '#273549',
-            140, '#334155',
-          ],
-          'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13, 0, 13.5, ['coalesce', ['get', 'render_height'], 8]],
-          'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 13, 0, 13.5, ['coalesce', ['get', 'render_min_height'], 0]],
-          'fill-extrusion-opacity': 0.88,
-        },
-      },
-      labelLayer,
-    );
-  }
+  if (!map.getStyle()) return;
+  add3DBuildings(map);
 
   if (!map.getSource('raven-rings')) {
     map.addSource('raven-rings', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -79,15 +49,16 @@ function addBuildingsAndRings(map: maplibregl.Map) {
   }
 }
 
-export function Map3D({ candidates, selectedIndex, onSelect, className, mode = 'locate', onLoadError }: Map3DProps) {
+export function Map3D({ candidates, selectedIndex, onSelect, className, mode = 'locate', flat, onLoadError }: Map3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
-  const [styleKey, setStyleKey] = useState<'dark' | 'liberty'>('dark');
+  const [styleKey, setStyleKey] = useState<MapStyleKey>('dark');
   const [isometric, setIsometric] = useState(true);
+  const effectiveIso = flat === undefined ? isometric : !flat;
   const [ready, setReady] = useState(false);
   const readyRef = useRef(false);
   const [failed, setFailed] = useState(false);
@@ -104,11 +75,11 @@ export function Map3D({ candidates, selectedIndex, onSelect, className, mode = '
 
     const map = new maplibregl.Map({
       container: el,
-      style: STYLES[styleKey],
+      style: MAP_STYLES[styleKey],
       center,
       zoom: initialZoom,
-      pitch: mode === 'globe' && !first ? 12 : 58,
-      bearing: -22,
+      pitch: flat ? 0 : mode === 'globe' && !first ? 12 : 58,
+      bearing: flat ? 0 : -22,
       attributionControl: false,
       canvasContextAttributes: { antialias: true },
     });
@@ -205,13 +176,20 @@ export function Map3D({ candidates, selectedIndex, onSelect, className, mode = '
       map.flyTo({
         center: [target.longitude, target.latitude],
         zoom: radiusToZoom(target.radius),
-        pitch: isometric ? 58 : 0,
-        bearing: isometric ? -22 : 0,
+        pitch: effectiveIso ? 58 : 0,
+        bearing: effectiveIso ? -22 : 0,
         duration: 950,
         essential: true,
       });
     }
-  }, [candidates, selectedIndex, ready, isometric]);
+  }, [candidates, selectedIndex, ready, effectiveIso]);
+
+  // Controlled flat mode (Locate toolbar): ease pitch when the parent flips it.
+  useEffect(() => {
+    if (flat === undefined || !ready) return;
+    setIsometric(!flat);
+    mapRef.current?.easeTo({ pitch: flat ? 0 : 58, bearing: flat ? 0 : -22, duration: 600 });
+  }, [flat, ready]);
 
   const toggle3D = () => {
     const next = !isometric;
@@ -225,12 +203,12 @@ export function Map3D({ candidates, selectedIndex, onSelect, className, mode = '
       mapRef.current?.flyTo({
         center: [target.longitude, target.latitude],
         zoom: radiusToZoom(target.radius),
-        pitch: isometric ? 58 : 0,
-        bearing: isometric ? -22 : 0,
+        pitch: effectiveIso ? 58 : 0,
+        bearing: effectiveIso ? -22 : 0,
         duration: 700,
       });
     } else {
-      mapRef.current?.easeTo({ pitch: isometric ? 58 : 0, bearing: 0, duration: 500 });
+      mapRef.current?.easeTo({ pitch: effectiveIso ? 58 : 0, bearing: 0, duration: 500 });
     }
   };
 
@@ -241,7 +219,7 @@ export function Map3D({ candidates, selectedIndex, onSelect, className, mode = '
       {failed && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0a0b0e]/90 p-6 text-center">
           <p className="text-sm font-medium text-fg">3D map tiles unavailable offline</p>
-          <p className="max-w-sm text-xs text-muted">Could not reach tiles.openfreemap.org. Switch to Flat view for the local vector canvas.</p>
+          <p className="max-w-sm text-xs text-muted">Could not reach tiles.openfreemap.org. Reload when back online; the local road canvas covers Lublin only.</p>
         </div>
       )}
 
@@ -269,11 +247,13 @@ export function Map3D({ candidates, selectedIndex, onSelect, className, mode = '
             className="flex h-8 w-8 cursor-pointer items-center justify-center border-b border-white/10 text-muted transition-colors hover:bg-white/10 hover:text-fg">
             <Minus size={15} />
           </button>
-          <button type="button" onClick={toggle3D} title={isometric ? 'Switch to 2D top-down' : 'Switch to 3D isometric'} aria-label="Toggle 3D buildings"
-            className={cn('flex h-8 w-8 cursor-pointer items-center justify-center font-mono text-[10px] font-bold transition-colors hover:bg-white/10',
-              isometric ? 'text-accent' : 'text-muted')}>
-            {isometric ? '3D' : '2D'}
-          </button>
+          {flat === undefined && (
+            <button type="button" onClick={toggle3D} title={isometric ? 'Switch to 2D top-down' : 'Switch to 3D isometric'} aria-label="Toggle 3D buildings"
+              className={cn('flex h-8 w-8 cursor-pointer items-center justify-center font-mono text-[10px] font-bold transition-colors hover:bg-white/10',
+                isometric ? 'text-accent' : 'text-muted')}>
+              {isometric ? '3D' : '2D'}
+            </button>
+          )}
         </div>
 
         <button type="button" onClick={() => setStyleKey((s) => (s === 'dark' ? 'liberty' : 'dark'))}

@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Columns2, ExternalLink, X } from 'lucide-react';
+import { overlayVariants } from '@/lib/motion';
 import type { Candidate, Source } from '@/lib/types';
 
 interface Props {
@@ -12,6 +15,16 @@ interface Props {
 }
 
 export function SplitComparison({ source, candidates, selectedIndex, review, onSelect, onReview, onClose }: Props) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft' && selectedIndex > 0) onSelect(selectedIndex - 1);
+      if (e.key === 'ArrowRight' && selectedIndex < candidates.length - 1) onSelect(selectedIndex + 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, onSelect, selectedIndex, candidates.length]);
+
   const candidate = candidates[selectedIndex] ?? candidates[0];
   if (!candidate) return null;
   const ref = candidate.reference;
@@ -20,9 +33,9 @@ export function SplitComparison({ source, candidates, selectedIndex, review, onS
     : 'Coordinates unavailable';
 
   return (
-    <div className="fixed inset-0 z-50 grid grid-cols-1 bg-[#09090b] md:grid-cols-2">
+    <motion.div role="dialog" aria-modal="true" aria-label="Split comparison" variants={overlayVariants} initial="initial" animate="animate" exit="exit" className="fixed inset-0 z-50 grid grid-cols-1 overflow-y-auto bg-[#09090b] md:grid-cols-2 md:overflow-hidden">
       {/* Left: Uploaded Query Image + Floating Original Result Card */}
-      <div className="relative flex items-center justify-center overflow-hidden border-b border-white/10 bg-[#050507] p-4 md:border-b-0 md:border-r">
+      <div className="relative flex min-h-[50dvh] items-center justify-center overflow-hidden border-b border-white/10 bg-[#050507] p-4 md:min-h-0 md:border-b-0 md:border-r">
         {source?.url ? (
           <img src={source.url} alt={source.name} className="max-h-full max-w-full rounded-lg object-contain" />
         ) : (
@@ -53,9 +66,9 @@ export function SplitComparison({ source, candidates, selectedIndex, review, onS
       </div>
 
       {/* Right: Reference Match Image + Raven Floating Controls */}
-      <div className="relative flex items-center justify-center overflow-hidden bg-[#0c0c10] p-4">
+      <div className="relative flex min-h-[50dvh] items-center justify-center overflow-hidden bg-[#0c0c10] p-4 md:min-h-0">
         {ref?.imageUrl ? (
-          <img src={ref.imageUrl} alt={candidate.place ?? 'Reference view'} className="max-h-full max-w-full rounded-lg object-contain" />
+          <motion.img key={ref.imageUrl} src={ref.imageUrl} alt={candidate.place ?? 'Reference view'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }} className="max-h-full max-w-full rounded-lg object-contain" />
         ) : (
           <div className="max-w-sm rounded-xl border border-white/10 bg-surface p-6 text-center">
             <p className="text-sm font-medium text-fg">No reference photograph attached</p>
@@ -101,6 +114,6 @@ export function SplitComparison({ source, candidates, selectedIndex, review, onS
           </button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

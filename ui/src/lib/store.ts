@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import { SAMPLE, fetchSampleReport, locate, validateImage } from './api';
 import { stageDetail } from './geo';
+import {
+  IDLE_PROGRESS,
+  progressFromReport,
+  startProgress,
+  type AnalysisProgress,
+} from './progress';
 import type { Notice, Report, Source } from './types';
 
 const IDLE: Notice = { title: 'Awaiting an image', details: 'Analyze a source to see ranked locations and the clues behind them.' };
@@ -8,6 +14,8 @@ const IDLE: Notice = { title: 'Awaiting an image', details: 'Analyze a source to
 interface State {
   source: Source | null;
   running: boolean;
+  loadingSample: boolean;
+  progress: AnalysisProgress;
   notice: Notice | null;
   report: Report | null;
   sample: boolean;
@@ -33,6 +41,8 @@ export const visibleMatches = (report: Report | null) => (report ? (report.match
 export const useStore = create<State>((set, get) => ({
   source: null,
   running: false,
+  loadingSample: false,
+  progress: IDLE_PROGRESS,
   notice: IDLE,
   report: null,
   sample: false,
@@ -47,7 +57,7 @@ export const useStore = create<State>((set, get) => ({
     const prev = get().source;
     if (prev?.file) URL.revokeObjectURL(prev.url);
     set({
-      source: next, report: null, sample: false, selectedIndex: -1, reviews: {},
+      source: next, report: null, sample: false, selectedIndex: -1, reviews: {}, progress: IDLE_PROGRESS,
       notice: next
         ? { title: 'Ready to analyze', details: 'Select Analyze image to generate location candidates.' }
         : IDLE,
@@ -66,16 +76,22 @@ export const useStore = create<State>((set, get) => ({
   },
 
   async loadSample() {
-    if (get().running) return;
+    if (get().running || get().loadingSample) return;
     const demo: Source = { ...SAMPLE };
     get().setSource(demo);
+    set({ loadingSample: true, progress: { ...startProgress(), label: 'Loading sample case…' } });
     try {
       const report = await fetchSampleReport();
-      if (get().source === demo && !get().running) applyReport(report, true);
+      if (get().source === demo && !get().running) {
+        applyReport(report, true);
+        set({ progress: { value: 100, indeterminate: false, label: 'Sample case loaded', completed: [], activeStage: null, startedAt: get().progress.startedAt } });
+      }
     } catch (error) {
       if (get().source === demo && !get().running) {
-        set({ notice: { title: 'Example could not load', details: (error as Error).message, error: true } });
+        set({ notice: { title: 'Example could not load', details: (error as Error).message, error: true }, progress: IDLE_PROGRESS });
       }
+    } finally {
+      if (get().source === demo) set({ loadingSample: false });
     }
   },
 
@@ -83,7 +99,8 @@ export const useStore = create<State>((set, get) => ({
     const { running, source, forensics, lublinOnly } = get();
     if (running || !source) return;
     controller = new AbortController();
-    set({ running: true, report: null, sample: false, selectedIndex: -1,
+    const started = startProgress();
+    set({ running: true, progress: started, report: null, sample: false, selectedIndex: -1,
       notice: { title: 'Analyzing the image', details: 'Checking local Lublin reference photos and looking for geographic clues.' } });
     try {
       const body: Blob = source.file ?? (await fetch(source.url).then((r) => {
@@ -92,13 +109,22 @@ export const useStore = create<State>((set, get) => ({
       }));
       await locate(body, { forensics, lublinOnly }, (report) => {
         applyReport(report, false);
+        set({ progress: progressFromReport(report.stages, report.status, started.startedAt) });
         if (report.status === 'searching') {
           set({ notice: { title: 'Analyzing the image', details: 'Top matches shown. Confirming the scene geometry…' } });
         }
       }, controller.signal);
+      // A successful run always ends at 100, even if the final report
+      // carried no stages to count.
+      set((s) => (s.progress.value === 100 ? s : {
+        progress: { ...s.progress, value: 100, indeterminate: false, label: 'Analysis complete', activeStage: null },
+      }));
     } catch (error) {
       if ((error as Error).name !== 'AbortError') {
-        set({ report: null, notice: { title: 'Analysis could not finish', details: (error as Error).message || 'Check OMP and retry the analysis.', error: true } });
+        set({
+          report: null, progress: IDLE_PROGRESS,
+          notice: { title: 'Analysis could not finish', details: (error as Error).message || 'Check OMP and retry the analysis.', error: true },
+        });
       }
     } finally {
       set({ running: false });
@@ -108,7 +134,7 @@ export const useStore = create<State>((set, get) => ({
   cancel() {
     controller?.abort();
     controller = null;
-    set({ running: false, notice: { title: 'Analysis cancelled', details: 'Select Analyze image to run again.' } });
+    set({ running: false, progress: IDLE_PROGRESS, notice: { title: 'Analysis cancelled', details: 'Select Analyze image to run again.' } });
   },
 
   select: (selectedIndex) => set({ selectedIndex }),
