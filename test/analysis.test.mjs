@@ -95,18 +95,25 @@ test('Mapillary gallery references link to the original photo, photographer and 
 test('analyze returns EXIF candidate when GPS metadata is present', async (t) => {
   const gpsBytes = buildMinimalJpegWithGps(45.75504, 4.83497);
   const image = { bytes: gpsBytes, extension: 'jpg' };
+  let referenceCalls = 0;
+  let textCalls = 0;
   const report = await analyze(image, {
     deps: {
-      findReference: async () => ({ status: 'no-match' }),
+      findReference: async () => { referenceCalls += 1; return { status: 'no-match' }; },
       locateVision: async () => ({ model: 'test', clues: [], candidates: [], uncertainty: '' }),
       reverseGeocode: async () => ({ displayName: 'Lyon, France' }),
       nearbyReferences: async () => [],
       runVerify: async () => new Map(),
-      readText: async () => ({ engine: 'stub', lines: [] }),
+      readText: async () => { textCalls += 1; return { engine: 'stub', lines: [] }; },
       galleryIndex: async () => [],
       geocodePlace: async () => null,
     },
   });
+  assert.equal(report.stages[0].stage, 'exif', 'EXIF analysis runs first');
+  assert.equal(report.exif.make, 'NIK', 'EXIF camera metadata reaches the report');
+  assert.equal(report.candidates[0].exif.make, 'NIK');
+  assert.equal(referenceCalls, 0, 'reference matching is skipped after an EXIF GPS hit');
+  assert.equal(textCalls, 0, 'OCR is skipped after an EXIF GPS hit');
   assert.equal(report.model, 'exif-gps');
   assert.equal(report.candidates.length, 1);
   assert.equal(report.candidates[0].source, 'exif');
@@ -159,10 +166,11 @@ test('analyze short-circuits on Lublin reference match', async (t) => {
       nearbyReferences: async () => [],
       runVerify: async () => new Map(),
       readText: async () => ({ engine: 'stub', lines: [] }),
-      galleryIndex: async () => [],
+      galleryIndex: async () => { throw new Error('gallery must not run after a Lublin match'); },
       geocodePlace: async () => null,
     },
   });
+  assert.deepEqual(report.stages.map((s) => s.stage), ['exif', 'stamp', 'lublin']);
   assert.equal(report.pilot.status, 'match');
   assert.equal(report.candidates[0].source, 'reference');
   assert.equal(report.candidates[0].reference.inliers, 234);
@@ -249,7 +257,7 @@ function buildJpeg(lat, lon) {
     { tag: 3, type: 2, count: 2, inline: Buffer.from(lonRef + '\0', 'ascii') },
     { tag: 4, type: 5, count: 3, rationalTag: 4 },
   ];
-  const ifd0Size = 2 + 12 + 4;
+  const ifd0Size = 2 + 2 * 12 + 4;
   const gpsIfdSize = 2 + gpsIfdEntries.length * 12 + 4;
   const gpsIfdOffset = 8 + ifd0Size;
   const rationalBase = gpsIfdOffset + gpsIfdSize;
@@ -269,13 +277,18 @@ function buildJpeg(lat, lon) {
     }
   }
   gpsIfd.writeUInt32LE(0, 2 + gpsIfdEntries.length * 12);
-  const ifd0 = Buffer.alloc(2 + 12 + 4);
-  ifd0.writeUInt16LE(1, 0);
+  const ifd0 = Buffer.alloc(2 + 2 * 12 + 4);
+  ifd0.writeUInt16LE(2, 0);
   ifd0.writeUInt16LE(0x8825, 2);
   ifd0.writeUInt16LE(4, 4);
   ifd0.writeUInt32LE(1, 6);
   ifd0.writeUInt32LE(gpsIfdOffset, 10);
-  ifd0.writeUInt32LE(0, 14);
+  // Make tag (271), ASCII "NIK\0" inline in the 4-byte value field.
+  ifd0.writeUInt16LE(271, 14);
+  ifd0.writeUInt16LE(2, 16);
+  ifd0.writeUInt32LE(4, 18);
+  ifd0.write('NIK\0', 22, 'ascii');
+  ifd0.writeUInt32LE(0, 26);
   const tiff = Buffer.alloc(8);
   tiff.write('II', 0, 'ascii');
   tiff.writeUInt16LE(42, 2);
@@ -295,9 +308,10 @@ function buildJpeg(lat, lon) {
 test('analyze reads printed GPS coordinates before calling the vision model', async (t) => {
   const image = { bytes: png, extension: 'png' };
   let visionCalls = 0;
+  let referenceCalls = 0;
   const report = await analyze(image, {
     deps: {
-      findReference: async () => ({ status: 'no-match' }),
+      findReference: async () => { referenceCalls += 1; return { status: 'no-match' }; },
       readText: async () => ({
         engine: 'stub',
         lines: [
@@ -316,6 +330,8 @@ test('analyze reads printed GPS coordinates before calling the vision model', as
     },
   });
   assert.equal(visionCalls, 0);
+  assert.equal(referenceCalls, 0, 'text analysis runs before reference matching');
+  assert.deepEqual(report.stages.map((s) => s.stage), ['exif', 'stamp']);
   assert.equal(report.model, 'image-text');
   assert.equal(report.candidates.length, 1);
   const [candidate] = report.candidates;

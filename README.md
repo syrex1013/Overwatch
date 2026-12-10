@@ -38,14 +38,12 @@ shown as staged because they are not searched until promoted.
 Analysis runs as a cascade and stops as soon as a stage produces a confident
 result:
 
-1. **Lublin reference match.** If the pilot is installed, the image is compared
-   against the local CosPlace + ALIKED/LightGlue index. A geometric match
-   returns a high-confidence landmark candidate with an exact pin and the
-   matched reference photo.
-2. **EXIF GPS.** JPEG files carrying GPS metadata in their EXIF block return
+1. **EXIF analysis.** JPEG files carrying GPS metadata in their EXIF block return
    the embedded coordinates directly, with the place name resolved through
-   Nominatim.
-3. **Coordinates printed in the image.** Text is read locally with the macOS
+   Nominatim. Camera metadata (make, model, software, date/time, dimensions)
+   is parsed from the same block and reported as `report.exif` even when
+   there is no GPS fix; the stage then reports `metadata` instead of `absent`.
+2. **Text analysis first.** Text is read locally with the macOS
    Vision framework (tesseract is used elsewhere) and parsed for a camera or
    GPS-stamp overlay: `Latitude 51.252392 / Longitude 22.585128`, degrees and
    minutes, bare `51.252392, 22.585128` pairs, and localised labels such as
@@ -53,6 +51,10 @@ result:
    printed accuracy (typically ±5–20 m) and the nearest address. Recognised
    text that carries no coordinates is passed to the vision model as a hint,
    so a readable street sign or shop name still helps.
+3. **Lublin reference match.** If the pilot is installed, the image is compared
+   against the local CosPlace + ALIKED/LightGlue index. A geometric match
+   returns a high-confidence landmark candidate with an exact pin and the
+   matched reference photo.
 4. **City gallery.** If a local gallery has been synced for a city
    (`pilot/sync.py`), the image is embedded with the same CosPlace model and
    ranked against every photo in it, then the top hits are confirmed with
@@ -111,7 +113,7 @@ plots the exact coordinates when available and falls back to an approximate
 city point otherwise. Candidate map links point at coordinates when present.
 
 Every report also carries `stages`, one entry per check that ran
-(`lublin`, `exif`, `text`, `stamp`, `gallery`, `models`, `vision`, `geocode`,
+(`exif`, `text`, `stamp`, `lublin`, `gallery`, `models`, `vision`, `geocode`,
 `plausibility`, `references`, `verify`) with its
 status and any error. A loose pin is reported as `references — skipped, pin too
 coarse to verify` rather than pretending a 25 km circle was checked. When no candidate survives, the CLI and the web workspace

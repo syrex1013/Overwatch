@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { parseExifGps } from '../lib/exif.mjs';
+import { parseExifGps, parseExifMetadata } from '../lib/exif.mjs';
 import { haversine, reverseGeocode, formatCoordinates } from '../lib/geo.mjs';
 
 test('EXIF parser extracts GPS from a JPEG with GPS IFD', async (t) => {
@@ -15,6 +15,23 @@ test('EXIF parser extracts GPS from a JPEG with GPS IFD', async (t) => {
 test('EXIF parser returns null when no GPS data is present', async (t) => {
   const bytes = Buffer.from('ffd8ffe000104a46494600010100000100010000ffdb004300' + '00'.repeat(64) + 'ffd9', 'hex');
   assert.equal(parseExifGps(bytes), null);
+});
+
+test('EXIF metadata parser reads camera fields without GPS', async (t) => {
+  const bytes = buildJpegWithMetadata({
+    make: 'Canon', model: 'Canon EOS R5', software: 'Overwatch Test 1.0',
+    dateTime: '2024:01:02 03:04:05', width: 6000, height: 4000,
+  });
+  assert.equal(parseExifGps(bytes), null);
+  assert.deepEqual(parseExifMetadata(bytes), {
+    make: 'Canon', model: 'Canon EOS R5', software: 'Overwatch Test 1.0',
+    dateTime: '2024:01:02 03:04:05', width: 6000, height: 4000,
+  });
+});
+
+test('EXIF metadata parser returns null for non-JPEG input', async (t) => {
+  assert.equal(parseExifMetadata(Buffer.from('not an image')), null);
+  assert.equal(parseExifMetadata(Buffer.alloc(0)), null);
 });
 
 test('EXIF parser returns null for non-JPEG input', async (t) => {
@@ -154,4 +171,54 @@ function buildJpegWithGps({ latitude, longitude, altitude }) {
   const soi = Buffer.from([0xff, 0xd8]);
   const eoi = Buffer.from([0xff, 0xd9]);
   return Buffer.concat([soi, marker, app1Payload, eoi]);
+}
+
+function buildJpegWithMetadata({ make, model, software, dateTime, width, height }) {
+  const strings = [
+    { tag: 271, value: make },
+    { tag: 272, value: model },
+    { tag: 305, value: software },
+    { tag: 306, value: dateTime },
+  ];
+  const blobParts = [];
+  const blobOffsets = new Map();
+  for (const entry of strings) {
+    blobOffsets.set(entry.tag, blobParts.reduce((sum, part) => sum + part.length, 0));
+    blobParts.push(Buffer.from(`${entry.value}\0`, 'ascii'));
+  }
+  const blob = Buffer.concat(blobParts);
+  const entryCount = 2 + strings.length;
+  const ifd0Size = 2 + entryCount * 12 + 4;
+  const blobBase = 8 + ifd0Size;
+
+  const writeEntry = (ifd, index, tag, type, count, writeValue) => {
+    const base = 2 + index * 12;
+    ifd.writeUInt16LE(tag, base);
+    ifd.writeUInt16LE(type, base + 2);
+    ifd.writeUInt32LE(count, base + 4);
+    writeValue(base + 8);
+  };
+  const ifd0 = Buffer.alloc(ifd0Size);
+  ifd0.writeUInt16LE(entryCount, 0);
+  writeEntry(ifd0, 0, 256, 4, 1, (at) => ifd0.writeUInt32LE(width, at));
+  writeEntry(ifd0, 1, 257, 3, 1, (at) => ifd0.writeUInt16LE(height, at));
+  strings.forEach((entry, index) => {
+    writeEntry(ifd0, 2 + index, entry.tag, 2, entry.value.length + 1, (at) => {
+      ifd0.writeUInt32LE(blobBase + blobOffsets.get(entry.tag), at);
+    });
+  });
+  ifd0.writeUInt32LE(0, 2 + entryCount * 12);
+
+  const tiff = Buffer.alloc(8);
+  tiff.write('II', 0, 'ascii');
+  tiff.writeUInt16LE(42, 2);
+  tiff.writeUInt32LE(8, 4);
+
+  const app1Payload = Buffer.concat([
+    Buffer.from('Exif\0\0', 'ascii'), tiff, ifd0, blob,
+  ]);
+  const marker = Buffer.alloc(4);
+  marker[0] = 0xff; marker[1] = 0xe1;
+  marker.writeUInt16BE(app1Payload.length + 2, 2);
+  return Buffer.concat([Buffer.from([0xff, 0xd8]), marker, app1Payload, Buffer.from([0xff, 0xd9])]);
 }
