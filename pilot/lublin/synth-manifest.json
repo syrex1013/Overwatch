@@ -1,0 +1,51 @@
+[
+ {
+  "file": "synth-pitched.jpg",
+  "latitude": 51.26991397310494,
+  "longitude": 22.56012915080515,
+  "title": "K9n9HqxhvguwyWNTI64q8A-90",
+  "kind": "landscape",
+  "warp": [
+   -25,
+   10
+  ]
+ },
+ {
+  "file": "synth-portrait.jpg",
+  "latitude": 51.2326979789236,
+  "longitude": 22.6112303730369,
+  "title": "Zul9mOSVhw6VQUwVwnH34Q-180",
+  "kind": "portrait",
+  "warp": [
+   -15,
+   0
+  ]
+ },
+ {
+  "file": "synth-level.jpg",
+  "latitude": 51.25474178766211,
+  "longitude": 22.54461374175187,
+  "title": "GJUDRnQ6wLDf721QXpCjsg-270",
+  "kind": "square",
+  "warp": null
+ },
+ {
+  "file": "synth-yawed.jpg",
+  "latitude": 51.26466316083486,
+  "longitude": 22.59569362672698,
+  "title": "QK5dRruborwVmG_0Xx5MJw-0",
+  "kind": "landscape",
+  "warp": [
+   -10,
+   30
+  ]
+ },
+ {
+  "file": "synth-mapillary.jpg",
+  "latitude": 51.245277077942,
+  "longitude": 22.573467151567,
+  "title": "915077272669749",
+  "kind": "mapillary",
+  "google_pano_dist_m": 1
+ }
+]

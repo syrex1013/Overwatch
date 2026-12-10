@@ -1,0 +1,26 @@
+[
+ {
+  "file": "photo_2026-01-03_15-37-41.jpg",
+  "path": "/Users/adrian/Pictures/photo_2026-01-03_15-37-41.jpg",
+  "latitude": 51.2363697,
+  "longitude": 22.5430622,
+  "overlay_text": ["(51.2363697, 22.5430622)", "Прикоп по точке 5 см", "Зел иза"],
+  "scene": "night residential street, parked cars left, cobblestone path foreground right, red ground dot"
+ },
+ {
+  "file": "photo_2026-04-03_20-50-43.jpg",
+  "path": "/Users/adrian/Pictures/photo_2026-04-03_20-50-43.jpg",
+  "latitude": 51.2141251,
+  "longitude": 22.5681972,
+  "overlay_text": ["(51.2141251, 22.5681972)", "Прикоп по точке 5 см", "иза"],
+  "scene": "night, pruned stump foreground, hedge, orange dumpster, sign left"
+ },
+ {
+  "file": "photo_2026-04-01_23-01-23.jpg",
+  "path": "/Users/adrian/Pictures/photo_2026-04-01_23-01-23.jpg",
+  "latitude": 51.2146864,
+  "longitude": 22.5747320,
+  "overlay_text": ["(51.2146864, 22.5747320)", "Прикоп по точке 5 см", "иза"],
+  "scene": "night residential street, paver sidewalk left, grass verge, chain-link fence right, concrete utility cover foreground"
+ }
+]

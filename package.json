@@ -1,0 +1,20 @@
+{
+  "name": "imageosint",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rank likely photo locations from visual clues.",
+  "bin": {
+    "imageosint": "./imageosint.mjs"
+  },
+  "scripts": {
+    "start": "node web.mjs",
+    "pilot:setup": "uv venv --allow-existing --python 3.13 .venv && uv pip install --python .venv/bin/python -r pilot/requirements.txt && npm run pilot:index",
+    "pilot:index": ".venv/bin/python pilot/match.py index",
+    "benchmark:lublin": "node pilot/benchmark.mjs",
+    "benchmark:lublin-city": "node pilot/city-benchmark.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

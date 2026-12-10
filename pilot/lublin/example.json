@@ -1,0 +1,32 @@
+{
+  "model": "cosplace-resnet18-lightglue",
+  "clues": [
+    "234 image features align geometrically with a Lublin reference photograph."
+  ],
+  "candidates": [
+    {
+      "place": "Cracow Gate (Brama Krakowska), Lublin, Poland",
+      "granularity": "landmark",
+      "confidence": "high",
+      "reason": "The reference and source share 234 geometrically consistent features.",
+      "latitude": 51.247523,
+      "longitude": 22.566314,
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=51.247523%2C22.566314",
+      "reference": {
+        "imageUrl": "/pilot/lublin/gate-b.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Lublin,_Brama_Krakowska_w_Lublinie.jpg",
+        "author": "BogTar201213",
+        "year": 2021,
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "inliers": 234
+      },
+      "radius": 46,
+      "source": "reference"
+    }
+  ],
+  "uncertainty": "The pin marks the photographed landmark. The camera position has not been estimated.",
+  "pilot": {
+    "status": "match"
+  }
+}

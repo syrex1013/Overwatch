@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Local workspace for geolocating photos with visual evidence. Ranked candidates, reference comparison, and coverage.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="og:title" content="ImageOSINT · Image geolocation">
+  <meta name="og:description" content="Local workspace for geolocating photos with visual evidence. Ranked candidates, reference comparison, and coverage.">
+  <meta name="og:type" content="website">
+  <meta name="og:image" content="/assets/earth.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0B0D0E">
+  <title>ImageOSINT · Image geolocation</title>
+  <link rel="icon" type="image/jpeg" href="/assets/earth.jpg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+  <script type="module" src="/coverage.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#locate-panel">Skip to workspace</a>
+  <div class="classify" role="note"><span>CONFIDENTIAL</span><span class="classify-mid">LOCAL WORKSPACE · NOT FOR DISTRIBUTION</span><span>VISUAL INTELLIGENCE</span></div>
+  <div class="app-shell">
+    <nav class="rail" aria-label="Workspace views">
+      <a class="rail-brand" href="#locate-panel" aria-label="ImageOSINT, locate view">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>
+      </a>
+      <div class="rail-nav">
+        <button type="button" class="rail-button is-active" id="rail-locate" data-tab="tab-locate" aria-label="Locate an image" aria-current="page">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>
+          <span class="rail-tip" aria-hidden="true">Locate an image</span>
+        </button>
+        <button type="button" class="rail-button" id="rail-globe" data-tab="tab-globe" aria-label="Globe">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17"/></svg>
+          <span class="rail-tip" aria-hidden="true">Globe</span>
+        </button>
+        <button type="button" class="rail-button" id="rail-trace" data-tab="tab-trace" aria-label="Trace">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="5.5" cy="6" r="2"/><circle cx="18.5" cy="12" r="2"/><circle cx="7" cy="18.5" r="2"/><path d="M7.3 7.2 16.4 11M16.6 13 8.8 17.5"/></svg>
+          <span class="rail-tip" aria-hidden="true">Trace</span>
+        </button>
+        <button type="button" class="rail-button" id="rail-coverage" data-tab="tab-coverage" aria-label="Data coverage">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3.5 21 8l-9 4.5L3 8l9-4.5Z"/><path d="M3.5 12.5 12 16.7l8.5-4.2"/><path d="M3.5 16.8 12 21l8.5-4.2"/></svg>
+          <span class="rail-tip" aria-hidden="true">Data coverage</span>
+        </button>
+      </div>
+      <span class="rail-foot"><span class="local-dot" aria-hidden="true" title="Local workspace"></span><span class="rail-tip" aria-hidden="true">Local workspace</span></span>
+    </nav>
+
+    <div class="shell-main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="breadcrumb">IMAGEOSINT <b>/</b> CASE LOCAL-001 <b>/</b> <span id="view-crumb">Locate</span></span>
+          <h1 id="view-title">Image geolocation</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="tabs" role="tablist" aria-label="Workspace views">
+            <button type="button" id="tab-locate" role="tab" aria-selected="true" aria-controls="locate-panel">Locate an image</button>
+            <button type="button" id="tab-globe" role="tab" aria-selected="false" aria-controls="globe-panel" tabindex="-1">Globe</button>
+            <button type="button" id="tab-trace" role="tab" aria-selected="false" aria-controls="trace-view" tabindex="-1">Trace</button>
+            <button type="button" id="tab-coverage" role="tab" aria-selected="false" aria-controls="coverage-panel" tabindex="-1">Data coverage</button>
+          </div>
+          <span class="chip chip-warn"><i aria-hidden="true"></i> Restricted</span>
+          <span class="local"><i aria-hidden="true"></i> Local workspace</span>
+        </div>
+      </header>
+
+      <main>
+        <section id="locate-panel" role="tabpanel" aria-labelledby="tab-locate">
+          <div class="workspace">
+            <aside class="source-column" aria-label="Evidence image and extracted clues">
+              <section class="panel source-panel" aria-labelledby="source-heading">
+                <div class="panel-heading"><h2 id="source-heading">Sources</h2><span id="source-state">Empty</span></div>
+                <div class="source-content">
+                  <div class="dropzone" id="dropzone">
+                    <span class="upload-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V5m0 0-4.5 4.5M12 5l4.5 4.5"/><path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg></span>
+                    <p>Drop an image here</p>
+                    <label class="choose-button">Choose image<input id="image-input" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                    <small>JPEG, PNG or WebP, up to 12 MiB</small>
+                  </div>
+                  <figure class="preview" id="preview" hidden>
+                    <img id="preview-image" alt="Selected image">
+                    <figcaption><span id="file-name"></span><button id="clear-image" type="button" class="text-button">Remove</button></figcaption>
+                  </figure>
+                  <button type="button" id="analyze" class="primary" disabled><span class="target-icon" aria-hidden="true"></span><span id="analyze-label">Analyze image</span></button>
+                  <label class="check-row"><input id="lublin-only" type="checkbox" checked> Lublin only · keeps the image on this device</label>
+                  <label class="check-row"><input id="forensics-opt-in" type="checkbox"> Authenticity signals · weak heuristics, never proof</label>
+                </div>
+                <div class="example">
+                  <img src="/assets/lublin-example.jpg" width="62" height="55" alt="">
+                  <div><button id="example" type="button" class="text-button">Try the Lublin example</button><small>Review a matched landmark</small></div>
+                </div>
+              </section>
+
+              <section class="panel evidence-panel" id="evidence" aria-labelledby="evidence-heading" hidden>
+                <div class="panel-heading"><h2 id="evidence-heading">Extracted clues</h2></div>
+                <div class="evidence-content">
+                  <ul id="clues" class="clues"></ul>
+                  <h3 id="certainty-heading" hidden>Location confidence</h3><p id="certainty" hidden></p>
+                  <h3>Uncertainty</h3><p id="uncertainty"></p>
+                  <div id="forensics-box" hidden>
+                    <h3>Authenticity signals</h3>
+                    <ul id="forensics-signals" class="signal-list"></ul>
+                    <p id="forensics-summary" class="forensics-note"></p>
+                    <p id="forensics-disclaimer" class="forensics-note"></p>
+                  </div>
+                </div>
+              </section>
+            </aside>
+
+            <div class="map-stage">
+              <section class="panel map-panel" aria-label="Geographic workspace">
+                <div class="map" id="workspace-map" aria-label="Location map">
+                  <div class="map-layer" id="map-layer">
+                    <img class="earth" src="/assets/earth.jpg" alt="Satellite view of the world at night">
+                    <div class="graticule" aria-hidden="true"></div>
+                  </div>
+                  <canvas class="candidate-map" id="candidate-map" role="img" hidden></canvas>
+                  <span class="map-hud" id="map-status">World view</span>
+                  <div class="map-callout" id="map-callout" hidden>
+                    <p class="callout-kicker" id="callout-kicker"></p>
+                    <p class="callout-title" id="callout-title"></p>
+                    <p class="callout-coords" id="callout-coords"></p>
+                    <p class="callout-status" id="callout-status"></p>
+                  </div>
+                  <span class="map-north" aria-hidden="true"><i></i>N</span>
+                  <div class="map-tools" aria-label="Map controls">
+                    <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+                    <button type="button" id="zoom-out" aria-label="Zoom out" disabled>−</button>
+                    <button type="button" id="reset-map" aria-label="Reset map zoom" disabled>⌖</button>
+                  </div>
+                  <div class="map-footer"><span id="map-coordinate">Satellite atlas</span><span id="atlas-credit">NASA Earth Observatory</span><a id="local-map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" hidden>© OpenStreetMap contributors</a></div>
+                </div>
+              </section>
+
+              <section class="panel comparison-panel" id="comparison" aria-labelledby="comparison-heading" hidden>
+                <div class="panel-heading"><h2 id="comparison-heading">Compare reference</h2><span id="reference-evidence"></span></div>
+                <div class="comparison-grid">
+                  <figure><span class="img-tag" aria-hidden="true">Submitted</span><img id="comparison-source" alt="Photo submitted for analysis"></figure>
+                  <figure><span class="img-tag" aria-hidden="true">Reference</span><img id="comparison-reference" alt="Matched reference photograph">
+                    <figcaption class="reference-attribution"><a id="reference-source" target="_blank" rel="noopener noreferrer"></a><a id="reference-author" target="_blank" rel="noopener noreferrer" hidden></a><a id="reference-license" target="_blank" rel="noopener noreferrer"></a></figcaption>
+                  </figure>
+                </div>
+              </section>
+            </div>
+
+            <aside class="context-column" aria-label="Ranked location candidates">
+              <section class="panel region-panel" id="region-panel" aria-labelledby="region-heading" hidden>
+                <div class="panel-heading"><h2 id="region-heading">Region candidates</h2><span id="region-count"></span></div>
+                <ol class="region-list" id="region-candidates"></ol>
+              </section>
+
+              <section class="panel candidates-panel" aria-labelledby="candidates-heading">
+                <div class="panel-heading"><h2 id="candidates-heading">Location candidates</h2><span id="result-count" aria-live="polite">0 results</span></div>
+                <div class="result-state" id="result-state" role="status" aria-live="polite">
+                  <strong>Awaiting an image</strong>
+                  <p>Analyze a source to see ranked locations and the clues behind them.</p>
+                </div>
+                <ol class="candidates" id="candidates" hidden></ol>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section id="globe-panel" role="tabpanel" aria-labelledby="tab-globe" hidden>
+          <div id="globe-stage" class="globe-stage">
+            <canvas id="globe-canvas" aria-label="Interactive 3D globe of candidate locations" role="img"></canvas>
+            <div id="globe-legend" class="globe-legend"></div>
+          </div>
+        </section>
+
+        <section id="trace-view" role="tabpanel" aria-labelledby="tab-trace" hidden>
+          <div id="trace-panel" class="trace-panel">
+            <div class="panel-heading"><h2>Analysis trace</h2><span>Timeline</span></div>
+            <ol id="trace-list" class="trace-list"></ol>
+            <div id="trace-empty" class="trace-empty"><strong>No trace yet</strong><p>Analyze an image to see each step of the pipeline.</p></div>
+          </div>
+        </section>
+
+        <section id="coverage-panel" role="tabpanel" aria-labelledby="tab-coverage" hidden>
+          <p class="coverage-intro">What the workspace can match against: landmark references, synced city galleries, and how much of the road network has a reference camera nearby.</p>
+
+          <div class="result-state panel" id="coverage-state" role="status" aria-live="polite">
+            <strong id="coverage-message">Loading coverage…</strong>
+            <p id="coverage-error" hidden>Local datasets could not be read. <button type="button" id="coverage-retry" class="text-button">Retry</button></p>
+          </div>
+
+          <div id="coverage-content" hidden>
+            <div class="coverage-cards" id="coverage-cards"></div>
+
+            <section class="panel coverage-map-panel" aria-labelledby="coverage-map-heading">
+              <div class="panel-heading"><h2 id="coverage-map-heading">Where the photos are</h2><span id="coverage-map-status">—</span></div>
+              <div class="coverage-map-wrap">
+                <canvas class="coverage-map" id="coverage-map" role="img" aria-label="Map of geolocated gallery photos. Darker cells contain more photos, amber pins mark landmark sites."></canvas>
+                <div class="map-footer"><span id="coverage-map-note">—</span><span id="atlas-credit-coverage">Gallery photo locations</span><a id="local-map-credit-coverage" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" hidden>© OpenStreetMap contributors</a></div>
+              </div>
+            </section>
+
+            <div class="coverage-grid">
+              <section class="panel" aria-labelledby="roads-heading">
+                <div class="panel-heading"><h2 id="roads-heading">Road proximity</h2><span id="roads-generated">—</span></div>
+                <div class="coverage-section-body">
+                  <div class="coverage-bar" id="roads-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span id="roads-bar-fill"></span></div>
+                  <p id="roads-empty" class="empty-note">No road coverage report yet. Run <code>pilot/city_coverage.py</code> against a gallery index to measure which streets have a camera within 50 m.</p>
+                  <dl id="roads-numbers" class="definitions"></dl>
+                </div>
+              </section>
+
+              <section class="panel" aria-labelledby="landmarks-heading">
+                <div class="panel-heading"><h2 id="landmarks-heading">Lublin landmarks</h2><span>Committed pilot data</span></div>
+                <div class="table-scroller">
+                  <table class="data-table" id="landmarks-table">
+                    <thead><tr><th scope="col">Site</th><th scope="col">Reference photos</th><th scope="col">Benchmark queries</th><th scope="col">Licences</th></tr></thead>
+                    <tbody id="landmarks-body"></tbody>
+                  </table>
+                  <p id="landmarks-empty" class="empty-note" hidden>No landmark reference data found.</p>
+                </div>
+              </section>
+            </div>
+
+            <section class="panel" aria-labelledby="galleries-heading">
+              <div class="panel-heading"><h2 id="galleries-heading">City galleries</h2><span>Indexed vs. catalogued</span></div>
+              <div class="table-scroller">
+                <table class="data-table" id="galleries-table">
+                  <thead><tr><th scope="col">Gallery</th><th scope="col">Status</th><th scope="col">Indexed photos</th><th scope="col">Catalog records</th><th scope="col">Sources</th><th scope="col">Footprint</th><th scope="col">Updated</th></tr></thead>
+                  <tbody id="galleries-body"></tbody>
+                </table>
+                <p id="galleries-empty" class="empty-note" hidden>No city galleries synced yet. Run <code>pilot/sync.py</code> for a city to build one — see the README.</p>
+              </div>
+            </section>
+
+            <ul class="coverage-notes" id="coverage-notes"></ul>
+          </div>
+        </section>
+      </main>
+      <footer class="footer"><span>ImageOSINT</span><span>Local processing where supported · Confidence labels are model judgments, not calibrated probabilities</span></footer>
+    </div>
+  </div>
+</body>
+</html>

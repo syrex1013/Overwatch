@@ -1,0 +1,85 @@
+{
+  "images": [
+    {
+      "file": "castle-c.jpg",
+      "site": "castle",
+      "source": "https://commons.wikimedia.org/wiki/File:Lublin_Castle_01.jpg",
+      "author": "Artinpl",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "year": 2017
+    },
+    {
+      "file": "castle-d.jpg",
+      "site": "castle",
+      "source": "https://commons.wikimedia.org/wiki/File:Zamek_w_Lublinie_od_strony_zachodniej.jpg",
+      "author": "Katarzyna Czerlunczakiewicz",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "year": 2010
+    },
+    {
+      "file": "gate-c.jpg",
+      "site": "gate",
+      "source": "https://commons.wikimedia.org/wiki/File:Brama_Krakowska_Lublin.JPG",
+      "author": "Pankrzysztoff",
+      "license": "CC BY-SA 3.0 pl",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/pl/deed.en",
+      "year": 2013
+    },
+    {
+      "file": "gate-d.jpg",
+      "site": "gate",
+      "source": "https://commons.wikimedia.org/wiki/File:Lublin,_Brama_Krakowska_zim%C4%85.jpg",
+      "author": "Lukipela",
+      "license": "CC BY-SA 3.0 pl",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/pl/deed.en",
+      "year": 2010
+    },
+    {
+      "file": "outside-gate.jpg",
+      "site": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Brama_Opatowska,_Sandomierz.JPG",
+      "author": "Magda9505",
+      "license": "CC BY-SA 3.0 pl",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/pl/deed.en",
+      "year": 2013
+    },
+    {
+      "file": "outside-lublin.jpg",
+      "site": null,
+      "source": "https://commons.wikimedia.org/wiki/File:2003-Lublin_Sicherlich.JPG",
+      "author": "Ralf Lotys (Sicherlich)",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "year": 2003
+    },
+    {
+      "file": "outside-warsaw.jpg",
+      "site": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Palace_of_Culture_and_Science_Warsaw.jpg",
+      "author": "Jorge Láscar",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "year": 2012
+    },
+    {
+      "file": "tower-c.jpg",
+      "site": "tower",
+      "source": "https://commons.wikimedia.org/wiki/File:Wie%C5%BCa_Trynitarska_-_Lublin.jpg",
+      "author": "Ale lepi",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "year": 2023
+    },
+    {
+      "file": "tower-d.jpg",
+      "site": "tower",
+      "source": "https://commons.wikimedia.org/wiki/File:Lublin,_wie%C5%BCa_trynitarska_(3).jpg",
+      "author": "Immortablemonster",
+      "license": "CC BY-SA 3.0 pl",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/pl/deed.en",
+      "year": 2012
+    }
+  ]
+}

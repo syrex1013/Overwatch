@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+ui/node_modules/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Local pilot data and caches (galleries, indexes, model weights)
+.pilot-cache/
+.taste-skill/
+.cursor/
+
+# Build output
+ui/dist/
+*.tsbuildinfo
+
+# OS and editor files
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log

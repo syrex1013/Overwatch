@@ -1,0 +1,143 @@
+{
+  "sites": {
+    "gate": {
+      "name": "Cracow Gate (Brama Krakowska)",
+      "coordinates": [
+        51.247523,
+        22.566314
+      ],
+      "aliases": [
+        "Brama Krakowska",
+        "Cracow Gate",
+        "Krakow Gate",
+        "Kraków Gate",
+        "Krakowska Gate"
+      ]
+    },
+    "castle": {
+      "name": "Lublin Castle (Zamek Lubelski)",
+      "coordinates": [
+        51.250594,
+        22.571507
+      ],
+      "aliases": [
+        "Lublin Castle",
+        "Zamek Lubelski",
+        "Zamek w Lublinie",
+        "Zamek Królewski"
+      ]
+    },
+    "tower": {
+      "name": "Trinitarian Tower (Wieża Trynitarska)",
+      "coordinates": [
+        51.246635,
+        22.568374
+      ],
+      "aliases": [
+        "Trinitarian Tower",
+        "Trinity Tower",
+        "Wieża Trynitarska"
+      ]
+    }
+  },
+  "images": [
+    {
+      "file": "castle-a.jpg",
+      "site": "castle",
+      "source": "https://commons.wikimedia.org/wiki/File:Zamek_w_Lublinie.jpg",
+      "author": "Lfranz68",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "year": 2006
+    },
+    {
+      "file": "castle-b.jpg",
+      "site": "castle",
+      "source": "https://commons.wikimedia.org/wiki/File:Lublin,_Poland_-_Zamek_-_Lublin_Castle.jpg",
+      "author": "MARELBU",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "year": 2009
+    },
+    {
+      "file": "castle-e.jpg",
+      "site": "castle",
+      "source": "https://commons.wikimedia.org/wiki/File:Lublin_castle_tower.jpg",
+      "author": "Bornholm",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "year": 2024
+    },
+    {
+      "file": "castle-f.jpg",
+      "site": "castle",
+      "source": "https://commons.wikimedia.org/wiki/File:Lublin,_Zamkowa_9,_zamek_-_fronton.jpg",
+      "author": "BogTar200917",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "year": 2021
+    },
+    {
+      "file": "gate-a.jpg",
+      "site": "gate",
+      "source": "https://commons.wikimedia.org/wiki/File:Brama_Krakowska_w_Lublinie.jpg",
+      "author": "Tomasz Zugaj",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "file": "gate-b.jpg",
+      "site": "gate",
+      "source": "https://commons.wikimedia.org/wiki/File:Lublin,_Brama_Krakowska_w_Lublinie.jpg",
+      "author": "BogTar201213",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "year": 2021
+    },
+    {
+      "file": "gate-e.jpg",
+      "site": "gate",
+      "source": "https://commons.wikimedia.org/wiki/File:Lublin_-_The_Cracow_Gate.jpg",
+      "author": "Szater",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Lublin_-_The_Cracow_Gate.jpg",
+      "year": 2007
+    },
+    {
+      "file": "tower-a.jpg",
+      "site": "tower",
+      "source": "https://commons.wikimedia.org/wiki/File:Archikatedra_Wieza_Trynitarska_Lublin.jpg",
+      "author": "Szater",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Archikatedra_Wieza_Trynitarska_Lublin.jpg",
+      "year": 2007
+    },
+    {
+      "file": "tower-b.jpg",
+      "site": "tower",
+      "source": "https://commons.wikimedia.org/wiki/File:Lublin,_Stare_Miasto;_Wie%C5%BCa_Trynitarska_-_widok_na_plac_Katedralny.jpg",
+      "author": "BogTar200917",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "year": 2019
+    },
+    {
+      "file": "tower-e.jpg",
+      "site": "tower",
+      "source": "https://commons.wikimedia.org/wiki/File:Lublin_wieza_trynitarska_brama.jpg",
+      "author": "Szater",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Lublin_wieza_trynitarska_brama.jpg",
+      "year": 2007
+    },
+    {
+      "file": "tower-f.jpg",
+      "site": "tower",
+      "source": "https://commons.wikimedia.org/wiki/File:Lublin,_Stare_Miasto;_Wie%C5%BCa_Trynitarska_I_2020.jpg",
+      "author": "BogTar200917",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "year": 2019
+    }
+  ]
+}

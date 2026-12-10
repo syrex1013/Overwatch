@@ -1,0 +1,6 @@
+numpy==2.5.5
+opencv-python==5.1.0.95
+torch==2.15.0
+torchvision==0.29.2
+transformers==5.24.1
+lightglue @ git+https://github.com/cvg/LightGlue.git@5a650c444718caffc2669dc0094cde908f42dd73
