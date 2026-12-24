@@ -331,3 +331,9 @@ known-location photo to check the live provider.
 MIT — see [LICENSE](LICENSE). Bundled reference photos keep their own
 licenses; see `pilot/lublin/references.json` and `pilot/lublin/queries.json`
 for per-photo credits.
+
+
+[![Sponsored by GitAds](https://gitads.dev/v1/ad-serve?source=syrex1013%2Foverwatch%40github&report=1)](https://gitads.dev/v1/ad-track?source=syrex1013%2Foverwatch%40github)
+
+[![Report](https://gitads.dev/report-ad-flag.svg)](https://gitads.dev/report-ad?source=syrex1013%2Foverwatch%40github "Report this sponsored post")
+
