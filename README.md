@@ -1,3 +1,5 @@
+<!-- GitAds-Verify: 186C1262F1AF9541520443C24B53A4D8 -->
+
 # Overwatch
 
 Overwatch (ImageOSINT) estimates where a photo was taken from visible clues such as signs, road markings, architecture, and terrain. It returns up to three ranked candidates with an explanation, a qualitative confidence label, and Google Maps search links. If the photo provides too little evidence, it returns an empty candidate list.
